@@ -1,0 +1,678 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&display=swap');
+
+:root {
+  --bg-color: #050000;
+  --text-color: #dcdcdc;
+  --accent-red: #ff3333;
+  --accent-green: #00ff66;
+  --accent-yellow: #ffcc00;
+  --border-color: #441111;
+  --crt-color: rgba(18, 16, 16, 0.1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
+body, html {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-color);
+  font-family: 'Share Tech Mono', monospace;
+  color: var(--text-color);
+}
+
+/* CRT Screen Effect Container */
+.crt-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+/* CRT Scanlines */
+.crt-container::before {
+  content: " ";
+  display: block;
+  position: absolute;
+  top: 0; left: 0; bottom: 0; right: 0;
+  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+  z-index: 999;
+  background-size: 100% 4px, 6px 100%;
+  pointer-events: none;
+}
+
+/* CRT Vignette & Screen Glare */
+.crt-container::after {
+  content: " ";
+  display: block;
+  position: absolute;
+  top: 0; left: 0; bottom: 0; right: 0;
+  background: radial-gradient(circle, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.85) 100%);
+  z-index: 1000;
+  pointer-events: none;
+}
+
+/* Scanline Animation */
+@keyframes flicker {
+  0% { opacity: 0.985; }
+  50% { opacity: 0.995; }
+  100% { opacity: 0.985; }
+}
+
+.crt-screen {
+  position: relative;
+  width: 1024px;
+  height: 768px;
+  background-color: #0b0707;
+  border: 10px solid #1c1515;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.8), inset 0 0 100px rgba(0, 0, 0, 0.9);
+  display: flex;
+  flex-direction: column;
+  animation: flicker 0.15s infinite;
+  overflow: hidden;
+}
+
+/* Screens / Layers */
+.screen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  flex-direction: column;
+  z-index: 10;
+}
+
+.screen.active {
+  display: flex;
+}
+
+/* --- TITLE SCREEN --- */
+#title-screen {
+  background: radial-gradient(circle at center, #1b0c0c 0%, #050000 100%);
+  justify-content: space-around;
+  align-items: center;
+  text-align: center;
+  padding: 40px;
+}
+
+.game-title {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 3rem;
+  color: var(--accent-red);
+  text-shadow: 0 0 15px rgba(255, 0, 0, 0.8), 2px 2px 2px #000;
+  letter-spacing: 4px;
+  animation: pulse-glow 2s infinite ease-in-out;
+  margin-top: 50px;
+}
+
+.game-subtitle {
+  font-size: 1.2rem;
+  letter-spacing: 8px;
+  text-transform: uppercase;
+  color: #888;
+  margin-top: 15px;
+}
+
+.press-start {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 1rem;
+  color: #fff;
+  letter-spacing: 2px;
+  cursor: pointer;
+  animation: blink 1.2s infinite steps(2);
+  margin-bottom: 20px;
+  background: none;
+  border: none;
+  outline: none;
+}
+
+.menu-options {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-bottom: 50px;
+}
+
+.menu-btn {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 0.9rem;
+  background: transparent;
+  border: none;
+  color: #aaa;
+  cursor: pointer;
+  transition: color 0.2s, transform 0.2s;
+  outline: none;
+}
+
+.menu-btn:hover, .menu-btn.selected {
+  color: var(--accent-red);
+  transform: scale(1.1);
+  text-shadow: 0 0 8px rgba(255, 51, 51, 0.6);
+}
+
+.menu-btn.selected::before {
+  content: "> ";
+  color: var(--accent-red);
+}
+
+/* --- GAME SCREEN --- */
+#game-screen {
+  background-color: #000;
+}
+
+#game-canvas {
+  width: 100%;
+  height: 100%;
+  background-color: #000;
+  display: block;
+}
+
+/* Game Interface HUD overlays */
+.hud-layer {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+  z-index: 12;
+}
+
+.hud-ammo {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 0.85rem;
+  color: var(--accent-red);
+  background: rgba(0, 0, 0, 0.65);
+  border: 1px solid var(--border-color);
+  padding: 8px 12px;
+  text-shadow: 0 0 5px rgba(255, 51, 51, 0.8);
+}
+
+.hud-room-title {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  font-family: 'Press Start 2P', cursive;
+  font-size: 0.75rem;
+  color: #888;
+  background: rgba(0, 0, 0, 0.65);
+  border: 1px solid #333;
+  padding: 8px 12px;
+  pointer-events: none;
+  z-index: 12;
+  text-transform: uppercase;
+}
+
+/* Heart EKG mini display */
+.hud-ekg {
+  display: flex;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.65);
+  border: 1px solid var(--border-color);
+  padding: 5px 10px;
+  gap: 10px;
+}
+
+.ekg-svg {
+  width: 100px;
+  height: 30px;
+  stroke: var(--accent-green);
+  stroke-width: 2;
+  fill: none;
+}
+
+.ekg-path {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: ekg-flow 1.5s infinite linear;
+}
+
+.hud-ekg.caution .ekg-svg {
+  stroke: var(--accent-yellow);
+}
+.hud-ekg.caution .ekg-path {
+  animation-duration: 1.0s;
+}
+
+.hud-ekg.danger .ekg-svg {
+  stroke: var(--accent-red);
+}
+.hud-ekg.danger .ekg-path {
+  animation-duration: 0.5s;
+}
+
+/* --- INVENTORY SCREEN --- */
+#inventory-screen {
+  background: rgba(5, 2, 2, 0.95);
+  padding: 30px;
+  display: none;
+  justify-content: space-between;
+  z-index: 20;
+}
+
+.inventory-left {
+  width: 60%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.inventory-right {
+  width: 35%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-left: 2px solid var(--border-color);
+  padding-left: 20px;
+}
+
+.inv-title {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 1.2rem;
+  color: var(--accent-red);
+  margin-bottom: 20px;
+  letter-spacing: 2px;
+  text-shadow: 0 0 5px rgba(255, 51, 51, 0.5);
+}
+
+.inv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+.inv-slot {
+  height: 80px;
+  background: rgba(20, 10, 10, 0.4);
+  border: 2px solid #332222;
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.2s;
+}
+
+.inv-slot:hover, .inv-slot.selected {
+  border-color: var(--accent-red);
+  background: rgba(40, 15, 15, 0.6);
+  box-shadow: 0 0 10px rgba(255, 51, 51, 0.3);
+}
+
+.inv-slot-item-icon {
+  width: 50px;
+  height: 50px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 2rem;
+  margin-right: 15px;
+}
+
+.inv-slot-item-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.inv-slot-item-name {
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.inv-slot-item-qty {
+  font-size: 0.75rem;
+  color: #888;
+  margin-top: 3px;
+}
+
+.inv-slot-index {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  font-size: 0.65rem;
+  color: #444;
+}
+
+/* Selected item menu */
+.item-actions-menu {
+  position: absolute;
+  background: #150a0a;
+  border: 2px solid var(--accent-red);
+  padding: 8px;
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  z-index: 25;
+}
+
+.item-action-btn {
+  background: transparent;
+  border: none;
+  color: #ccc;
+  padding: 5px 15px;
+  text-align: left;
+  cursor: pointer;
+  font-family: 'Press Start 2P', cursive;
+  font-size: 0.65rem;
+  outline: none;
+  width: 100%;
+}
+
+.item-action-btn:hover {
+  background: var(--accent-red);
+  color: #000;
+}
+
+/* Item details panel */
+.inv-details {
+  border: 1px solid #332222;
+  background: rgba(10, 5, 5, 0.6);
+  padding: 15px;
+  height: 180px;
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.inv-details-name {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 0.75rem;
+  color: var(--accent-red);
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
+
+.inv-details-desc {
+  font-size: 0.85rem;
+  color: #aaa;
+  line-height: 1.4;
+}
+
+/* EKG Monitor & Health Panel */
+.inv-health-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #332222;
+  padding: 20px;
+  background: rgba(10, 5, 5, 0.4);
+  height: 180px;
+}
+
+.inv-ekg-display {
+  width: 100%;
+  height: 60px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.inv-ekg-svg {
+  width: 100%;
+  height: 100%;
+  stroke: var(--accent-green);
+  stroke-width: 3;
+  fill: none;
+}
+
+.inv-ekg-display.caution .inv-ekg-svg {
+  stroke: var(--accent-yellow);
+}
+.inv-ekg-display.danger .inv-ekg-svg {
+  stroke: var(--accent-red);
+}
+
+.inv-health-status {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 0.85rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.inv-health-status.fine { color: var(--accent-green); }
+.inv-health-status.caution { color: var(--accent-yellow); }
+.inv-health-status.danger { color: var(--accent-red); }
+
+/* Chest Box interface overlay */
+#chest-screen {
+  background: rgba(5, 2, 2, 0.97);
+  padding: 30px;
+  display: none;
+  justify-content: space-between;
+  z-index: 21;
+}
+
+.chest-pane {
+  width: 48%;
+  display: flex;
+  flex-direction: column;
+}
+
+.chest-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  height: 380px;
+  overflow-y: auto;
+  padding-right: 5px;
+  border: 1px solid #332222;
+  padding: 10px;
+}
+
+/* --- TYPEWRITER SAVE SCREEN --- */
+#typewriter-screen {
+  background: radial-gradient(circle at center, #150f0f 0%, #030101 100%);
+  padding: 50px;
+  justify-content: center;
+  align-items: center;
+  z-index: 22;
+}
+
+.save-panel {
+  width: 500px;
+  border: 3px double var(--accent-red);
+  background: rgba(10, 5, 5, 0.9);
+  padding: 30px;
+  text-align: center;
+  box-shadow: 0 0 25px rgba(255, 51, 51, 0.2);
+}
+
+.typewriter-icon {
+  font-size: 3rem;
+  margin-bottom: 20px;
+  filter: drop-shadow(0 0 5px var(--accent-red));
+}
+
+.save-prompt {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  margin-bottom: 25px;
+}
+
+.save-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 25px;
+}
+
+.save-slot {
+  background: #1c0e0e;
+  border: 1px solid #442222;
+  padding: 12px;
+  color: #ccc;
+  cursor: pointer;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.95rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: all 0.2s;
+}
+
+.save-slot:hover, .save-slot.selected {
+  border-color: var(--accent-red);
+  background: #331515;
+}
+
+.save-slot-title {
+  font-weight: bold;
+}
+
+.save-slot-info {
+  font-size: 0.8rem;
+  color: #888;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+.dialog-btn {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 0.75rem;
+  background: transparent;
+  border: 2px solid #555;
+  color: #aaa;
+  padding: 10px 20px;
+  cursor: pointer;
+  outline: none;
+}
+
+.dialog-btn:hover, .dialog-btn.selected {
+  border-color: var(--accent-red);
+  color: var(--accent-red);
+  background: rgba(255, 51, 51, 0.05);
+}
+
+/* --- DIALOG / SUBTITLE BOX --- */
+.dialog-box {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90%;
+  max-width: 800px;
+  min-height: 100px;
+  background: rgba(5, 1, 1, 0.9);
+  border: 2px solid var(--border-color);
+  padding: 20px;
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  z-index: 30;
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.9);
+}
+
+.dialog-text {
+  font-size: 1.05rem;
+  line-height: 1.5;
+  color: #eaeaea;
+  letter-spacing: 1px;
+}
+
+.dialog-prompt {
+  font-size: 0.75rem;
+  font-family: 'Press Start 2P', cursive;
+  color: var(--accent-red);
+  text-align: right;
+  animation: blink 1s infinite steps(2);
+  margin-top: 10px;
+}
+
+/* --- GAME OVER SCREEN --- */
+#gameover-screen {
+  background: #000;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+}
+
+.gameover-text {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 3.5rem;
+  color: var(--accent-red);
+  text-shadow: 0 0 20px rgba(255, 0, 0, 0.9);
+  margin-bottom: 50px;
+  letter-spacing: 4px;
+  animation: gameover-fade 4s ease-out forwards;
+}
+
+.gameover-options {
+  opacity: 0;
+  animation: fade-in 2s ease-out 3s forwards;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+/* Transitions */
+.door-transition-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 99;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: opacity 0.5s ease-in-out;
+}
+
+.door-transition-text {
+  font-family: 'Press Start 2P', cursive;
+  font-size: 0.8rem;
+  color: #fff;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+/* Keyframes */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { text-shadow: 0 0 15px rgba(255, 0, 0, 0.7), 2px 2px 2px #000; }
+  50% { text-shadow: 0 0 25px rgba(255, 0, 0, 1.0), 2px 2px 2px #000; transform: scale(1.02); }
+}
+
+@keyframes gameover-fade {
+  0% { opacity: 0; filter: blur(10px); }
+  30% { opacity: 1; filter: blur(0px); }
+  100% { opacity: 1; text-shadow: 0 0 30px rgba(255, 0, 0, 1); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes ekg-flow {
+  0% { stroke-dashoffset: 1000; }
+  100% { stroke-dashoffset: 0; }
+}
